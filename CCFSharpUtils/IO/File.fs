@@ -82,12 +82,13 @@ module File =
         else Error err
 
     /// If the file exists, returns its FileInfo wrapped in Success.
-    /// Otherwise, returns an error list wrapped in Failure.
-    /// Intended to be used with FsToolkit.ErrorHandling's validation.
-    let toFileInfoV (err: 'err) (file: string) : Validation<'err list, FileInfo> =
+    /// Otherwise, returns an error wrapped in a NonEmptyList inside Failure.
+    /// Intended to be used with F#+'s Validation.
+    let toFileInfoV (err: 'err) (file: string) : Validation<'err NonEmptyList, FileInfo> =
         if File.Exists file
         then Success (FileInfo file)
-        else Failure [err]
+        else Failure (NonEmptyList.singleton err)
+
 
     let backUpWithTimestamp (dateTimeFormat: string) (fileInfo: FileInfo) : Result<FileInfo, string> =
         if not fileInfo.Exists then

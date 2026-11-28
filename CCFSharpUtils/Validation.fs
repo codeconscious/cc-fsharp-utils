@@ -1,15 +1,22 @@
 namespace CCFSharpUtils
 
-open FsToolkit.ErrorHandling
-open System
+open FSharpPlus.Data
 
 /// Functions pertaining to applicative validations.
 [<RequireQualifiedAccess>]
 module Validation =
 
     /// Converts a Validation to a Result.
-    [<Obsolete("This might be removed, though this is undecided.")>]
-    let validationToResult (customError: (string list -> 'b)) (v: Validation<'a, string>) : Result<'a, 'b> =
+    let validationToResult
+        (customError: (string seq -> 'b))
+        (v: Validation<string NonEmptyList, 'a>)
+        : Result<'a, 'b> =
+
         match v with
-        | Ok x -> Ok x
-        | Error errs -> errs |> customError |> Error
+        | Success x ->
+            Ok x
+        | Failure errs ->
+            errs
+            |> NonEmptyList.toList
+            |> customError
+            |> Error

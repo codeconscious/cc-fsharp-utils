@@ -2,7 +2,6 @@ namespace CCFSharpUtils.Collections
 
 open CCFSharpUtils
 open FSharpPlus.Data
-open FsToolkit.ErrorHandling
 open System
 open System.Linq
 
@@ -45,13 +44,18 @@ module List =
         | [x] -> Ok [x]
         | _   -> Error multipleErr
 
-    /// If the list contains one item, returns it wrapped in Ok. Otherwise, returns the appropriate error.
-    /// Intended to be used with FsToolkit.ErrorHandling's validation.
-    let ensureOneV xs emptyErr multipleErr : Validation<'a, 'err> =
+    /// If the list contains one item, returns it wrapped in Success. Otherwise, returns the appropriate error.
+    /// Intended to be used with F#+'s Validation.
+    let ensureOneV
+        (xs: 'a list)
+        (emptyErr: 'err)
+        (multipleErr: 'err)
+        : Validation<'err NonEmptyList, 'a> =
+
         match xs with
-        | []  -> Error [emptyErr]
-        | [x] -> Ok x
-        | _   -> Error [multipleErr]
+        | []  -> Failure (NonEmptyList.singleton emptyErr)
+        | [x] -> Success x
+        | _   -> Failure (NonEmptyList.singleton multipleErr)
 
     let ensureSize (targetSize: int) (tooSmallErr: 'err) (tooLargeErr: 'err) (lst: 'a list): Result<'a list, 'err> =
         if Num.isNeg targetSize then
@@ -62,10 +66,14 @@ module List =
         | LT -> Error tooSmallErr
         | GT -> Error tooLargeErr
 
-    let ensureNotEmptyV xs err : Validation<'a list, 'b> =
+    let ensureNotEmptyV
+        (xs: 'a list)
+        (err: 'err)
+        : Validation<'err NonEmptyList, 'a list> =
+
         if isNotEmpty xs
-        then Ok xs
-        else Error [err]
+        then Success xs
+        else Failure (NonEmptyList.singleton err)
 
     let tryGetSingle (emptyErr: 'err) (multipleErr: 'err) (lst: 'a list) : Result<'a, 'err> =
         match lst with
@@ -121,7 +129,7 @@ module List =
         | []  -> None
         | lst -> Some (NonEmptySeq.ofList lst)
 
-    let toNonEmptySetOption : 'a list -> Option<NonEmptySet<'a>> =
+    let toNonEmptySetOption : 'a list -> Option<'a NonEmptySet> =
         function
         | []  -> None
         | lst -> Some (NonEmptySet.ofList lst)

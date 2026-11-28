@@ -2,7 +2,6 @@ namespace CCFSharpUtils.Collections
 
 open CCFSharpUtils
 open FSharpPlus.Data
-open FsToolkit.ErrorHandling
 open System
 
 [<RequireQualifiedAccess>]
@@ -39,20 +38,30 @@ module Seq =
     let hasMultiple (seq: 'a seq) : bool =
         seq |> Seq.length |> (<) 1
 
-    let ensureOne (emptyErr: 'err) (multipleErr: 'err) (seq: 'a seq) :  Result<'a seq, 'err> =
+    let ensureOne
+        (emptyErr: 'err)
+        (multipleErr: 'err)
+        (seq: 'a seq)
+        : Result<'a seq, 'err> =
+
         if Seq.isEmpty seq then
             Error emptyErr
         elif hasOne seq then
             Ok seq
         else Error multipleErr
 
-    /// If the seq contains one item, returns it wrapped in Ok. Otherwise, returns the appropriate error.
-    /// Intended to be used with FsToolkit.ErrorHandling's validation.
-    let ensureOneV xs emptyErr multipleErr : Validation<'a, 'err> =
-        match Seq.length xs with
-        | 0 -> Error [emptyErr]
-        | 1 -> Ok (Seq.head xs)
-        | _ -> Error [multipleErr]
+    /// If the seq contains one item, returns it wrapped in Success. Otherwise, returns the appropriate error.
+    /// Intended to be used with F#+'s Validation.
+    let ensureOneV
+        (xs: 'a seq)
+        (emptyErr: 'err)
+        (multipleErr: 'err)
+        : Validation<'err NonEmptyList, 'a> =
+
+        match xs |> Seq.truncate 2 |> Seq.toList with
+        | []  -> Failure (NonEmptyList.singleton emptyErr)
+        | [x] -> Success x
+        | _   -> Failure (NonEmptyList.singleton multipleErr)
 
     let ensureSize
         (targetSize: int)
@@ -70,10 +79,14 @@ module Seq =
         | LT -> Error tooSmallErr
         | GT -> Error tooLargeErr
 
-    let ensureNotEmptyV xs err : Validation<'a seq, 'b> =
+    let ensureNotEmptyV
+        (xs: 'a seq)
+        (err: 'err)
+        : Validation<'err NonEmptyList, 'a seq> =
+
         if isNotEmpty xs
-        then Ok xs
-        else Error [err]
+        then Success xs
+        else Failure (NonEmptyList.singleton err)
 
     let tryGetSingle (emptyErr: 'err) (multipleErr: 'err) (seq: 'a seq) : Result<'a, 'err> =
         if hasOne seq then
@@ -116,7 +129,7 @@ module Seq =
 
     /// If the sequence is empty, returns the specified Error.
     /// Otherwise, converts it to a NonEmptySeq wrapped in Ok.
-    let toNonEmptySetResult (err: 'err) (s: 'a seq) : Result<NonEmptySet<'a>, 'err> =
+    let toNonEmptySetResult (err: 'err) (s: 'a seq) : Result<'a NonEmptySet, 'err> =
         if Seq.isEmpty s
         then Error err
         else Ok (NonEmptySet.ofSeq s)
@@ -131,7 +144,7 @@ module Seq =
         then None
         else Some (NonEmptyList.ofSeq s)
 
-    let toNonEmptySetOption (s: 'a seq) : Option<NonEmptySet<'a>> =
+    let toNonEmptySetOption (s: 'a seq) : Option<'a NonEmptySet> =
         if Seq.isEmpty s
         then None
         else Some (NonEmptySet.ofSeq s)

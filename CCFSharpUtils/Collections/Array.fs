@@ -2,7 +2,6 @@ namespace CCFSharpUtils.Collections
 
 open CCFSharpUtils
 open FSharpPlus.Data
-open FsToolkit.ErrorHandling
 open System
 
 [<RequireQualifiedAccess>]
@@ -47,15 +46,26 @@ module Array =
         | [| x |] -> Ok [x]
         | _       -> Error multipleErr
 
-    /// If the array contains one item, returns it wrapped in Ok. Otherwise, returns the appropriate error.
-    /// Intended to be used with FsToolkit.ErrorHandling's validation.
-    let ensureOneV xs emptyErr multipleErr : Validation<'a, 'err> =
-        match xs with
-        | [||]    -> Error [emptyErr]
-        | [| x |] -> Ok x
-        | _       -> Error [multipleErr]
+    /// If the array contains one item, returns it wrapped in Success. Otherwise, returns the appropriate error.
+    /// Intended to be used with F#+'s Validation.
+    let ensureOneV
+        (xs: 'a array)
+        (emptyErr: 'err)
+        (multipleErr: 'err)
+        : Validation<'err NonEmptyList, 'a> =
 
-    let ensureSize (targetSize: int) (tooSmallErr: 'err) (tooLargeErr: 'err) (arr: 'a array) : Result<'a array, 'err> =
+        match xs with
+        | [||]    -> Failure (NonEmptyList.singleton emptyErr)
+        | [| x |] -> Success x
+        | _       -> Failure (NonEmptyList.singleton multipleErr)
+
+    let ensureSize
+        (targetSize: int)
+        (tooSmallErr: 'err)
+        (tooLargeErr: 'err)
+        (arr: 'a array)
+        : Result<'a array, 'err> =
+
         if Num.isNeg targetSize then
             invalidArg (nameof targetSize) "Target size cannot be negative."
 
@@ -64,10 +74,14 @@ module Array =
         | LT -> Error tooSmallErr
         | GT -> Error tooLargeErr
 
-    let ensureNotEmptyV xs err : Validation<'a array, 'b> =
+    let ensureNotEmptyV
+        (xs: 'a array)
+        (err: 'err)
+        : Validation<'err NonEmptyList, 'a array> =
+
         if isNotEmpty xs
-        then Ok xs
-        else Error [err]
+        then Success xs
+        else Failure (NonEmptyList.singleton err)
 
     let tryGetSingle (emptyErr: 'err) (multipleErr: 'err) (arr: 'a array) : Result<'a, 'err> =
         match arr with
@@ -108,7 +122,7 @@ module Array =
 
     /// If the array is empty, returns the specified Error.
     /// Otherwise, converts it to a NonEmptySet wrapped in Ok.
-    let toNonEmptySetResult (err: 'err) : 'a array -> Result<NonEmptySet<'a>, 'err> =
+    let toNonEmptySetResult (err: 'err) : 'a array -> Result<'a NonEmptySet, 'err> =
         function
         | [||] -> Error err
         | arr  -> Ok (NonEmptySet.ofArray arr)
@@ -123,7 +137,7 @@ module Array =
         | [||] -> None
         | arr  -> Some (NonEmptySeq.ofArray arr)
 
-    let toNonEmptySetOption : 'a array -> Option<NonEmptySet<'a>> =
+    let toNonEmptySetOption : 'a array -> Option<'a NonEmptySet> =
         function
         | [||] -> None
         | arr  -> Some (NonEmptySet.ofArray arr)
