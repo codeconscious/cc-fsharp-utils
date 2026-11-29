@@ -15,11 +15,9 @@ module Rgx =
         |> Seq.cast<Match>
         |> Seq.filter _.Success
 
-    let trySuccessMatch (rgx: Regex) txt =
+    let tryMatch (rgx: Regex) txt =
         let result = rgx.Match txt
-        match result.Success with
-        | false -> None
-        | true  -> Some result
+        if result.Success then Some result else None
 
     let capturesToSeq (m: Match) : Match seq =
         m.Captures |> Seq.cast<Match>
