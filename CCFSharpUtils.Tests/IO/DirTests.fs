@@ -48,8 +48,13 @@ module DirTests =
     [<Fact>]
     let ``isEmpty' returns true when the only file is hidden`` () =
         withTempDirectory (fun path ->
-            let filePath = Path.Combine(path, "hidden.txt")
+            let fileName =
+                if OperatingSystem.IsWindows() then "hidden.txt" else ".hidden.txt"
+
+            let filePath = Path.Combine(path, fileName)
             File.WriteAllText(filePath, "content")
-            File.SetAttributes(filePath, FileAttributes.Hidden)
+
+            if OperatingSystem.IsWindows() then
+                File.SetAttributes(filePath, FileAttributes.Hidden)
 
             Assert.True <| Dir.isEmpty' path)
