@@ -28,14 +28,46 @@ module NonEmptyList =
         then Ok lst
         else Error multipleErr
 
+    /// If the non-empty list contains one item, returns it wrapped in Success.
+    /// Otherwise, returns the error. Intended to be used with F#+'s Validation.
+    let ensureOneV
+        (xs: 'a nlist)
+        (tooManyErr: 'err)
+        : Validation<'err NonEmptyList, 'a> =
+
+        if Num.isOne xs.Length
+        then Success (NonEmptyList.head xs)
+        else Failure (NonEmptyList.singleton tooManyErr)
+
     let ensureSize (targetSize: int) (tooSmallErr: 'err) (tooLargeErr: 'err) (lst: 'a nlist): Result<'a nlist, 'err> =
         if Num.isNeg targetSize then
             invalidArg (nameof targetSize) "Target size cannot be negative."
+        elif Num.isZero targetSize then
+            invalidArg (nameof targetSize) "Target size cannot be zero for a non-empty list."
+        else
+            match compare' lst.Length targetSize with
+            | EQ -> Ok lst
+            | LT -> Error tooSmallErr
+            | GT -> Error tooLargeErr
 
-        match compare' lst.Length targetSize with
-        | EQ -> Ok lst
-        | LT -> Error tooSmallErr
-        | GT -> Error tooLargeErr
+    let ensureSizeSafe (targetSize: int) (lst: 'a nlist): Result<'a nlist, string> =
+        if Num.isNeg targetSize then
+            Error "Target size cannot be negative."
+        elif Num.isZero targetSize then
+            Error "Target size cannot be zero for a non-empty list."
+        else
+            match compare' lst.Length targetSize with
+            | EQ -> Ok lst
+            | LT -> Error "The list is too small."
+            | GT -> Error "The list is too large."
+
+    let tryEnsureSize (targetSize: int) (lst: 'a nlist): 'a nlist option =
+        if Num.isNeg targetSize || Num.isZero targetSize then
+            None
+        else
+            match compare' lst.Length targetSize with
+            | EQ -> Some lst
+            | LT | GT -> None
 
     let tryGetSingle(multipleErr: 'err) (lst: 'a nlist) : Result<'a, 'err> =
         if Num.isOne lst.Length
