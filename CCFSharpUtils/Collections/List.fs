@@ -38,24 +38,24 @@ module List =
     let hasMultiple (lst: 'a list) : bool =
         lst |> List.length |> (<) 1
 
-    let ensureOne (emptyErr: 'a) (multipleErr: 'a) (lst: 'b list) : Result<'b list, 'a> =
+    let ensureOne (emptyErr: 'a) (tooManyErr: 'a) (lst: 'b list) : Result<'b list, 'a> =
         match lst with
         | []  -> Error emptyErr
         | [x] -> Ok [x]
-        | _   -> Error multipleErr
+        | _   -> Error tooManyErr
 
     /// If the list contains one item, returns it wrapped in Success. Otherwise, returns the appropriate error.
     /// Intended to be used with F#+'s Validation.
     let ensureOneV
         (xs: 'a list)
         (emptyErr: 'err)
-        (multipleErr: 'err)
+        (tooManyError: 'err)
         : Validation<'err NonEmptyList, 'a> =
 
         match xs with
         | []  -> Failure (NonEmptyList.singleton emptyErr)
         | [x] -> Success x
-        | _   -> Failure (NonEmptyList.singleton multipleErr)
+        | _   -> Failure (NonEmptyList.singleton tooManyError)
 
     let ensureSize (targetSize: int) (tooSmallErr: 'err) (tooLargeErr: 'err) (lst: 'a list): Result<'a list, 'err> =
         if Num.isNeg targetSize then
