@@ -81,6 +81,10 @@ module String =
     let splitLinesWithOpts (opts: StringSplitOptions) (text: string) =
         text.Split(newLine, opts)
 
+    /// Splits a text on its spaces, removing any empty entries.
+    let splitOnSpaces (text: string) : string list =
+        text.Split([| ' ' |], StringSplitOptions.RemoveEmptyEntries)
+        |> List.ofArray
 
     /// Returns a new string in which all invalid path characters for the current OS
     /// have been replaced by the specified replacement character.
