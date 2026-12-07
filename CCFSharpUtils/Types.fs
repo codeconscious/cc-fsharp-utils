@@ -23,3 +23,5 @@ module Types =
 
     /// Alias of System.Text.StringBuilder.
     type SB = System.Text.StringBuilder
+
+    let (|NonEmpty|) (nel: NonEmptyList<'T>) = nel.Head, nel.Tail
