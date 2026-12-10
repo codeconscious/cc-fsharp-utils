@@ -50,11 +50,13 @@ module Set =
         else
             Error emptyErr
 
-    let containsIgnoreCase (txt: string) (s: string Set) : bool =
-        s |> Set.exists (fun x -> String.Equals(x, txt, StringComparison.OrdinalIgnoreCase))
+    /// A contains operation using StringComparison.InvariantCultureIgnoreCase.
+    let contains' (text: string) (xs: string Set) : bool =
+        xs |> Set.exists (fun x -> String.Equals(x, text, StringComparison.InvariantCultureIgnoreCase))
 
-    let anyContainsIgnoreCase (txt: string) : string Set Set -> bool =
-        Set.exists (containsIgnoreCase txt)
+    /// An any-contains operation using StringComparison.InvariantCultureIgnoreCase.
+    let anyContains' (text: string) : string Set Set -> bool =
+        Set.exists (contains' text)
 
     /// If the set is empty, returns None. Otherwise, wraps the set in Some.
     let toOption (s: 'a Set) : 'a Set option =

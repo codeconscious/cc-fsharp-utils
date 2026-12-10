@@ -35,8 +35,10 @@ module NonEmptySet =
         then Ok xs.MinimumElement
         else Error multipleErr
 
-    let containsIgnoreCase (txt: string) (xs: string nset) : bool =
-        xs |> NonEmptySet.exists (fun x -> String.Equals(x, txt, StringComparison.OrdinalIgnoreCase))
+    /// A contains operation using StringComparison.InvariantCultureIgnoreCase.
+    let contains' (text: string) (xs: string nset) : bool =
+        xs |> NonEmptySet.exists (fun x -> String.Equals(x, text, StringComparison.InvariantCultureIgnoreCase))
 
-    let anyContainsIgnoreCase (txt: string) : string nset nset -> bool =
-        NonEmptySet.exists (containsIgnoreCase txt)
+    /// An any-contains operation using StringComparison.InvariantCultureIgnoreCase.
+    let anyContains' (text: string) : string nset nset -> bool =
+        NonEmptySet.exists (contains' text)

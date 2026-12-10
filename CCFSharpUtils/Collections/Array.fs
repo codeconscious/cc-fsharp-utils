@@ -89,11 +89,13 @@ module Array =
         | [| x |] -> Ok x
         | _       -> Error multipleErr
 
-    let containsIgnoreCase (txt: string) (arr: string array) : bool =
-        arr |> Array.exists (fun x -> String.Equals(x, txt, StringComparison.OrdinalIgnoreCase))
+    /// A contains operation using StringComparison.InvariantCultureIgnoreCase.
+    let contains' (text: string) (xs: string array) : bool =
+        xs |> Array.exists (fun x -> String.Equals(x, text, StringComparison.InvariantCultureIgnoreCase))
 
-    let anyContainsIgnoreCase (txt: string) : string array array -> bool =
-        Array.exists (containsIgnoreCase txt)
+    /// An any-contains operation using StringComparison.InvariantCultureIgnoreCase.
+    let anyContains' (text: string) : string array array -> bool =
+        Array.exists (contains' text)
 
     let distinctIgnoreCase (arr: string array) =
         Enumerable.Distinct(arr, StringComparer.OrdinalIgnoreCase) |> Seq.toArray

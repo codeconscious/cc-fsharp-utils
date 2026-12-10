@@ -40,45 +40,45 @@ module SeqTests =
         let ``throws when sequence is null`` () =
             Assert.Throws<ArgumentNullException>(fun _ -> null |> Seq.takeLast 1 |> ignore)
 
-    module ContainsIgnoreCaseTests =
+    module Contains'Tests =
 
         [<Fact>]
-        let ``containsIgnoreCase returns true when exact match exists`` () =
+        let ``contains' returns true when exact match exists`` () =
             let input = ["Hello"; "World"; "Test"]
-            Assert.True <| Seq.containsIgnoreCase "Hello" input
-            Assert.True <| Seq.containsIgnoreCase "World" input
-            Assert.True <| Seq.containsIgnoreCase "Test" input
+            Assert.True <| Seq.contains' "Hello" input
+            Assert.True <| Seq.contains' "World" input
+            Assert.True <| Seq.contains' "Test" input
 
         [<Fact>]
-        let ``containsIgnoreCase returns true when exists but case differs`` () =
+        let ``contains' returns true when exists but case differs`` () =
             let input = ["hello"; "WORLD"; "test"]
-            Assert.True <| Seq.containsIgnoreCase "Hello" input
-            Assert.True <| Seq.containsIgnoreCase "hello" input
-            Assert.True <| Seq.containsIgnoreCase "HELLO" input
-            Assert.True <| Seq.containsIgnoreCase "wOrLd" input
-            Assert.True <| Seq.containsIgnoreCase "tESt" input
-            Assert.True <| Seq.containsIgnoreCase "TEST" input
+            Assert.True <| Seq.contains' "Hello" input
+            Assert.True <| Seq.contains' "hello" input
+            Assert.True <| Seq.contains' "HELLO" input
+            Assert.True <| Seq.contains' "wOrLd" input
+            Assert.True <| Seq.contains' "tESt" input
+            Assert.True <| Seq.contains' "TEST" input
 
         [<Fact>]
-        let ``containsIgnoreCase returns false when text not in sequence`` () =
+        let ``contains' returns false when text not in sequence`` () =
             let input = ["Hello"; "World"; "Test"]
-            Assert.False <| Seq.containsIgnoreCase "Missing" input
+            Assert.False <| Seq.contains' "Missing" input
 
         [<Fact>]
-        let ``containsIgnoreCase works with empty sequence`` () =
-            Assert.False <| Seq.containsIgnoreCase "Any" []
+        let ``contains' works with empty sequence`` () =
+            Assert.False <| Seq.contains' "Any" []
 
         [<Fact>]
-        let ``containsIgnoreCase handles null or empty strings`` () =
+        let ``contains' handles null or empty strings`` () =
             let input = [String.Empty; null; "Test"]
-            Assert.True <| Seq.containsIgnoreCase String.Empty input
-            Assert.True <| Seq.containsIgnoreCase null input
+            Assert.True <| Seq.contains' String.Empty input
+            Assert.True <| Seq.contains' null input
 
         [<Fact>]
-        let ``containsIgnoreCase handles Japanese strings`` () =
+        let ``contains' handles Japanese strings`` () =
             let input = ["関数型プログラミング"; "楽しいぞ"]
-            Assert.True <| Seq.containsIgnoreCase "関数型プログラミング" input
-            Assert.False <| Seq.containsIgnoreCase "いや、楽しくないや" input
+            Assert.True <| Seq.contains' "関数型プログラミング" input
+            Assert.False <| Seq.contains' "いや、楽しくないや" input
 
     module EnsureOneTests =
 

@@ -56,44 +56,44 @@ module ListTests =
             let actual = arr |> List.takeLast -5
             Assert.Equal<int list>(expected, actual)
 
-    module ContainsIgnoreCaseTests =
+    module Contains'Tests =
         [<Fact>]
-        let ``containsIgnoreCase returns true when exact match exists`` () =
+        let ``contains' returns true when exact match exists`` () =
             let input = ["Hello"; "World"; "Test"]
-            Assert.True <| List.containsIgnoreCase "Hello" input
-            Assert.True <| List.containsIgnoreCase "World" input
-            Assert.True <| List.containsIgnoreCase "Test" input
+            Assert.True <| List.contains' "Hello" input
+            Assert.True <| List.contains' "World" input
+            Assert.True <| List.contains' "Test" input
 
         [<Fact>]
-        let ``containsIgnoreCase returns true when exists but case differs`` () =
+        let ``contains' returns true when exists but case differs`` () =
             let input = ["hello"; "WORLD"; "test"]
-            Assert.True <| List.containsIgnoreCase "Hello" input
-            Assert.True <| List.containsIgnoreCase "hello" input
-            Assert.True <| List.containsIgnoreCase "HELLO" input
-            Assert.True <| List.containsIgnoreCase "wOrLd" input
-            Assert.True <| List.containsIgnoreCase "tESt" input
-            Assert.True <| List.containsIgnoreCase "TEST" input
+            Assert.True <| List.contains' "Hello" input
+            Assert.True <| List.contains' "hello" input
+            Assert.True <| List.contains' "HELLO" input
+            Assert.True <| List.contains' "wOrLd" input
+            Assert.True <| List.contains' "tESt" input
+            Assert.True <| List.contains' "TEST" input
 
         [<Fact>]
-        let ``containsIgnoreCase returns false when text not in list`` () =
+        let ``contains' returns false when text not in list`` () =
             let input = ["Hello"; "World"; "Test"]
-            Assert.False <| List.containsIgnoreCase "Missing" input
+            Assert.False <| List.contains' "Missing" input
 
         [<Fact>]
-        let ``containsIgnoreCase works with empty list`` () =
-            Assert.False <| List.containsIgnoreCase "Any" []
+        let ``contains' works with empty list`` () =
+            Assert.False <| List.contains' "Any" []
 
         [<Fact>]
-        let ``containsIgnoreCase handles null or empty strings`` () =
+        let ``contains' handles null or empty strings`` () =
             let input = [String.Empty; null; "Test"]
-            Assert.True <| List.containsIgnoreCase String.Empty input
-            Assert.True <| List.containsIgnoreCase null input
+            Assert.True <| List.contains' String.Empty input
+            Assert.True <| List.contains' null input
 
         [<Fact>]
-        let ``containsIgnoreCase handles Japanese strings`` () =
+        let ``contains' handles Japanese strings`` () =
             let input = ["関数型プログラミング"; "楽しいぞ"]
-            Assert.True  <| List.containsIgnoreCase "関数型プログラミング" input
-            Assert.False <| List.containsIgnoreCase "いや、楽しくないや" input
+            Assert.True  <| List.contains' "関数型プログラミング" input
+            Assert.False <| List.contains' "いや、楽しくないや" input
 
     module EnsureOneTests =
 

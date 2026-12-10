@@ -42,14 +42,16 @@ module NonEmptySeq =
         then Ok (NonEmptySeq.head xs)
         else Error multipleErr
 
-    let containsIgnoreCase (txt: string) (xs: string nseq) : bool =
-        xs |> NonEmptySeq.exists (fun x -> String.Equals(x, txt, StringComparison.OrdinalIgnoreCase))
+    /// A contains operation using StringComparison.InvariantCultureIgnoreCase.
+    let contains' (text: string) (xs: string nseq) : bool =
+        xs |> NonEmptySeq.exists (fun x -> String.Equals(x, text, StringComparison.InvariantCultureIgnoreCase))
 
-    let anyContainsIgnoreCase (txt: string) : string nseq nseq -> bool =
-        NonEmptySeq.exists (containsIgnoreCase txt)
+    /// An any-contains operation using StringComparison.InvariantCultureIgnoreCase.
+    let anyContains' (text: string) : string nseq nseq -> bool =
+        NonEmptySeq.exists (contains' text)
 
-    let distinctIgnoreCase (seq: string nseq) : string nseq =
-        Enumerable.Distinct(seq, StringComparer.OrdinalIgnoreCase) |> NonEmptySeq.ofSeq
+    let distinctIgnoreCase (xs: string nseq) : string nseq =
+        Enumerable.Distinct(xs, StringComparer.OrdinalIgnoreCase) |> NonEmptySeq.ofSeq
 
     /// Map over the first sequence of each pair in a sequence of tuples, preserving each pair's second sequence.
     let mapFst (f : 'a -> 'b) (xs: ('a nseq * 'c) nseq) : ('b nseq * 'c) nseq =

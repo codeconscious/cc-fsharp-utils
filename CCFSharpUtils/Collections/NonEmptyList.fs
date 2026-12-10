@@ -74,11 +74,13 @@ module NonEmptyList =
         then Ok lst[0]
         else Error multipleErr
 
-    let containsIgnoreCase (txt: string) (lst: string nlist) : bool =
-        lst |> NonEmptyList.exists (fun x -> String.Equals(x, txt, StringComparison.OrdinalIgnoreCase))
+    /// A contains operation using StringComparison.InvariantCultureIgnoreCase.
+    let contains' (text: string) (xs: string nlist) : bool =
+        xs |> NonEmptyList.exists (fun x -> String.Equals(x, text, StringComparison.InvariantCultureIgnoreCase))
 
-    let anyContainsIgnoreCase (txt: string) : string nlist nlist -> bool =
-        NonEmptyList.exists (containsIgnoreCase txt)
+    /// An any-contains operation using StringComparison.InvariantCultureIgnoreCase.
+    let anyContains' (text: string) : string nlist nlist -> bool =
+        NonEmptyList.exists (contains' text)
 
     let distinctIgnoreCase (lst: string nlist) : string nlist =
         Enumerable.Distinct(lst, StringComparer.OrdinalIgnoreCase) |> NonEmptyList.ofSeq

@@ -81,11 +81,13 @@ module List =
         | [x] -> Ok x
         | _   -> Error multipleErr
 
-    let containsIgnoreCase (txt: string) (lst: string list) : bool =
-        lst |> List.exists (fun x -> String.Equals(x, txt, StringComparison.OrdinalIgnoreCase))
+    /// A contains operation using StringComparison.InvariantCultureIgnoreCase.
+    let contains' (text: string) (xs: string list) : bool =
+        xs |> List.exists (fun x -> String.Equals(x, text, StringComparison.InvariantCultureIgnoreCase))
 
-    let anyContainsIgnoreCase (txt: string) : string list list -> bool =
-        List.exists (containsIgnoreCase txt)
+    /// An any-contains operation using StringComparison.InvariantCultureIgnoreCase.
+    let anyContains' (text: string) : string list list -> bool =
+        List.exists (contains' text)
 
     let distinctIgnoreCase (lst: string list) =
         Enumerable.Distinct(lst, StringComparer.OrdinalIgnoreCase) |> Seq.toList

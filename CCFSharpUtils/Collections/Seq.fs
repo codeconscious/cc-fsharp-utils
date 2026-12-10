@@ -96,11 +96,13 @@ module Seq =
         else
             Error emptyErr
 
-    let containsIgnoreCase (text: string) (xs: string seq) : bool =
-        xs |> Seq.exists (fun x -> String.Equals(x, text, StringComparison.OrdinalIgnoreCase))
+    /// A contains operation using StringComparison.InvariantCultureIgnoreCase.
+    let contains' (text: string) (xs: string seq) : bool =
+        xs |> Seq.exists (fun x -> String.Equals(x, text, StringComparison.InvariantCultureIgnoreCase))
 
-    let anyContainsIgnoreCase (text: string) : 'a seq -> bool =
-        Seq.exists (containsIgnoreCase text)
+    /// An any-contains operation using StringComparison.InvariantCultureIgnoreCase.
+    let anyContains' (text: string) : 'a seq -> bool =
+        Seq.exists (contains' text)
 
     let distinctIgnoreCase (seq: string seq) =
         Enumerable.Distinct(seq, StringComparer.OrdinalIgnoreCase)
