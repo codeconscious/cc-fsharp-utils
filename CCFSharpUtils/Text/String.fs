@@ -47,16 +47,9 @@ module String =
     let textElseEmpty (text: string) : string =
         textElse text String.Empty
 
-    let equalIgnoreCase (x: string) (y: string) : bool =
+    /// Case-insensitive equals.
+    let equals' (x: string) (y: string) : bool =
         String.Equals(x, y, StringComparison.OrdinalIgnoreCase)
-
-    [<Obsolete "This will be replaced with `startsWith'` soon.">]
-    let startsWithIgnoreCase (startText: string) (text: string) : bool  =
-        text.StartsWith(startText, StringComparison.InvariantCultureIgnoreCase)
-
-    [<Obsolete "This will be replaced with `endsWith'` soon.">]
-    let endsWithIgnoreCase (endText: string) (text: string) : bool =
-        text.EndsWith(endText, StringComparison.InvariantCultureIgnoreCase)
 
     /// Returns true if the `text` begins with the `startText`, ignoring culture and case.
     let startsWith' (startText: string) (text: string) : bool  =
