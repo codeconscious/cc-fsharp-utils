@@ -331,6 +331,12 @@ module String =
     let concatNL (xs: string seq) : string =
         xs |> String.concat nl
 
+    /// Returns a comma-separated string from a collection of strings.
+    let commatize (xs: string seq) = String.Join(", ", xs)
+
+    /// Returns a comma-separated string from a collection of strings.
+    let comma化 = commatize
+
     /// Formats a string to a bulleted format (e.g., `item` -> `• item`).
     let bulletize: string -> string =
         sprintf "• %s"
