@@ -1,12 +1,13 @@
 namespace CCFSharpUtils.Collections
 
 open CCFSharpUtils
-open FSharpPlus.Data
 open System
+open System.Linq
+open FSharpPlus
+open FSharpPlus.Data
 
 [<RequireQualifiedAccess>]
 module NonEmptySeq =
-    open System.Linq
 
     let doesNotContain (x: 'a) : 'a nseq -> bool =
         not << NonEmptySeq.contains x
@@ -60,3 +61,14 @@ module NonEmptySeq =
     /// Map over the second sequence of each pair in a sequence of tuples, preserving each pair's first sequence.
     let mapSnd (f : 'b -> 'c) (xs: ('a * 'b nseq) nseq) : ('a * 'c nseq) nseq =
         xs |> NonEmptySeq.map (fun (x, ys) -> x, NonEmptySeq.map f ys)
+
+    // Returns (anyMatch, allMatch) for a sequence in a single traversal.
+    // anyMatch is true if at least one element satisfies p; allMatch is true if every element does.
+    // The predicate is called once per element. For an empty sequence the result is (false, true).
+    // The sequence is fully enumerated, so this does not short-circuit.
+    let anyAndAll (pred: 'a -> bool) (xs: 'a seq) : bool * bool =
+        xs
+        |> foldMap (fun x ->
+            let r = pred x
+            (Any r, All r))
+        |> fun (Any a, All b) -> a, b
